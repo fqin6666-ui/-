@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 5,
+  "id": "com.local.cardmaker.uxp.exploration",
+  "name": "Card Maker UXP Bridge",
+  "version": "0.1.0",
+  "main": "index.html",
+  "host": {
+    "app": "PS",
+    "minVersion": "23.3.0"
+  },
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "cardmakerBridgePanel",
+      "label": {
+        "default": "Card Maker Bridge"
+      },
+      "minimumSize": {
+        "width": 260,
+        "height": 220
+      },
+      "preferredDockedSize": {
+        "width": 320,
+        "height": 420
+      },
+      "preferredFloatingSize": {
+        "width": 360,
+        "height": 460
+      }
+    }
+  ],
+  "requiredPermissions": {
+    "network": {
+      "domains": "all"
+    },
+    "localFileSystem": "plugin"
+  }
+}

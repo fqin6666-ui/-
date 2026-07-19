@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>名片自动作图台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css?v=20260630-preview-note-red-2">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">CM</div>
+        <div>
+          <h1>名片自动作图台</h1>
+          <p>表格解析、素材匹配、缓存索引、Photoshop 出图</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <label class="theme-picker">
+          <span>主题</span>
+          <select id="themeSelect">
+            <option value="midnight">蓝黑</option>
+            <option value="violet">紫蓝</option>
+            <option value="cyan">冷光</option>
+            <option value="light">浅色</option>
+          </select>
+        </label>
+        <button id="backHomeBtn" class="small subtle hidden">任务列表</button>
+        <div class="status-pill" id="serverStatus">待连接</div>
+      </div>
+    </section>
+
+    <section id="homeView" class="home-view">
+      <div class="home-intro">
+        <div>
+          <div class="eyebrow">Production Console</div>
+          <h2>任务</h2>
+          <p>一个订单表格就是一个任务，可随时进入复查、继续作图或删除记录。</p>
+        </div>
+        <div class="home-stats" aria-label="任务概览">
+          <div class="stat-tile">
+            <span id="homeTotalTasks">0</span>
+            <small>历史任务</small>
+          </div>
+          <div class="stat-tile accent">
+            <span id="homeDoneTasks">0</span>
+            <small>已完成</small>
+          </div>
+          <div class="stat-tile warm">
+            <span id="homeRunningTasks">0</span>
+            <small>进行中</small>
+          </div>
+        </div>
+        <div class="flow-ribbon" aria-label="作图流程">
+          <span>选表格</span>
+          <i></i>
+          <span>扫素材</span>
+          <i></i>
+          <span>跑 Photoshop</span>
+          <i></i>
+          <span>核成图</span>
+        </div>
+        <button id="homeNewTaskBtn" class="home-new"><span class="ico">＋</span>新增任务</button>
+      </div>
+
+      <div class="panel home-history-panel">
+        <div class="history-head">
+          <span>历史任务</span>
+          <div class="history-tools">
+            <button id="selectAllHistoryBtn" class="mini" type="button">全选</button>
+            <button id="deleteSelectedHistoryBtn" class="mini danger" type="button">删除所选</button>
+            <label class="delete-files"><input id="deleteFilesWithHistory" type="checkbox">删文件</label>
+            <button id="refreshHistoryBtn" class="mini" type="button">刷新</button>
+          </div>
+        </div>
+        <div id="historyList" class="history-list home-history-list"></div>
+      </div>
+    </section>
+
+    <section id="workspaceView" class="layout hidden">
+      <aside class="panel controls">
+        <div class="control-head">
+          <div>
+            <div class="eyebrow">Task Setup</div>
+            <h2>作图参数</h2>
+          </div>
+          <div class="mini-meter">
+            <span id="selectedRowsMeter">0</span>
+            <small>已选行</small>
+          </div>
+        </div>
+        <details class="control-section" open>
+          <summary>
+            <span>任务配置</span>
+            <small>表格、素材和输出路径</small>
+          </summary>
+          <div class="control-section-body">
+            <div class="field">
+              <label for="configHistory">配置历史</label>
+              <select id="configHistory"></select>
+            </div>
+            <div class="field">
+              <label for="taskTitle">任务名称</label>
+              <input id="taskTitle" spellcheck="false" placeholder="例如：订单信息">
+            </div>
+            <div class="field">
+              <label for="workbook">订单表格路径</label>
+              <input id="workbook" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="templateRoot">图片库路径</label>
+              <textarea id="templateRoot" rows="3" spellcheck="false" placeholder="可填写多个地址，一行一个；也支持用分号隔开"></textarea>
+            </div>
+            <div class="field">
+              <label for="excludePaths">排除路径</label>
+              <textarea id="excludePaths" rows="2" spellcheck="false" placeholder="不搜索这些路径或关键词，例如：1出单"></textarea>
+            </div>
+            <div class="field">
+              <label for="psdTemplate">PSD 模板路径</label>
+              <input id="psdTemplate" spellcheck="false" placeholder="留空则使用 Photoshop 当前打开的文档">
+            </div>
+            <div class="field">
+              <label for="outputDir">输出目录</label>
+              <input id="outputDir" spellcheck="false">
+            </div>
+            <div class="field">
+              <label for="saveNameExt">保存名称后缀</label>
+              <select id="saveNameExt">
+                <option value="jpg">jpg</option>
+                <option value="png">png</option>
+              </select>
+            </div>
+            <div class="output-usage">
+              <div class="output-usage-head">
+                <div>
+                  <b id="outputUsageText">输出占用：等待检测</b>
+                  <span id="outputUsageMeta">文件 0 个 · 子目录 0 个</span>
+                </div>
+                <button id="refreshOutputUsageBtn" class="mini" type="button">检测</button>
+              </div>
+              <div class="output-usage-track"><span id="outputUsageBar"></span></div>
+              <button id="clearOutputDirBtn" class="small danger" type="button"><span class="ico">⌫</span>清空输出目录</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="control-section" open>
+          <summary>
+            <span>运行选项</span>
+            <small>行号和匹配策略</small>
+          </summary>
+          <div class="control-section-body">
+            <div class="switches">
+              <label class="switch"><input id="globalFallback" type="checkbox" checked><span>低分时全局查找</span></label>
+              <label class="switch"><input id="highAccuracyMatch" type="checkbox" checked><span>高精度二次匹配</span></label>
+              <label class="switch"><input id="refreshCache" type="checkbox"><span>强制刷新缓存</span></label>
+            </div>
+            <div class="similarity-box">
+              <div class="similarity-head">
+                <div>
+                  <b>相似度方案</b>
+                  <span id="similarityTotal">合计 100，运行时自动归一化</span>
+                </div>
+                <select id="similarityPreset"></select>
+              </div>
+              <div class="similarity-grid">
+                <label>
+                  <span>整体</span>
+                  <input id="similarityFull" type="number" min="0" max="100" step="1" value="45">
+                </label>
+                <label>
+                  <span>边框</span>
+                  <input id="similarityBorder" type="number" min="0" max="100" step="1" value="55">
+                </label>
+                <label>
+                  <span>中心</span>
+                  <input id="similarityCenter" type="number" min="0" max="100" step="1" value="0">
+                </label>
+              </div>
+              <div class="similarity-actions">
+                <input id="similarityPresetName" spellcheck="false" placeholder="方案名称">
+                <button id="saveSimilarityPresetBtn" class="mini" type="button">保存方案</button>
+                <button id="deleteSimilarityPresetBtn" class="mini danger" type="button">删除方案</button>
+              </div>
+            </div>
+            <div class="output-usage cache-usage">
+              <div class="output-usage-head">
+                <div>
+                  <b id="imageCacheUsageText">图片库缓存：等待检测</b>
+                  <span id="imageCacheUsageMeta">保留 30 天内或最新 20 个缓存文件</span>
+                </div>
+                <button id="refreshImageCacheUsageBtn" class="mini" type="button">检测</button>
+              </div>
+              <div class="output-usage-track"><span id="imageCacheUsageBar"></span></div>
+              <div class="cache-actions">
+                <button id="pruneImageCacheBtn" class="small" type="button"><span class="ico">◇</span>整理旧缓存</button>
+                <button id="clearImageCacheBtn" class="small danger" type="button"><span class="ico">⌫</span>清空图片缓存</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="control-section" open>
+          <summary>
+            <span>Photoshop</span>
+            <small>检测、清理和执行</small>
+          </summary>
+          <div class="control-section-body">
+            <div class="ps-card">
+              <div class="ps-head">
+                <div>
+                  <div class="ps-title">Photoshop</div>
+                  <div id="photoshopStatusText" class="ps-sub">尚未检测</div>
+                </div>
+                <span id="photoshopDot" class="dot idle"></span>
+              </div>
+              <div id="photoshopDetail" class="ps-detail">检测后显示当前文档和模板状态</div>
+            </div>
+
+            <div class="actions">
+              <button id="photoshopBtn"><span class="ico">◎</span>检测 PS</button>
+              <button id="parseBtn" class="primary"><span class="ico">▦</span>重新解析</button>
+              <button id="cacheBtn"><span class="ico">◇</span>解析缓存</button>
+              <button id="clearLayersBtn"><span class="ico">⌫</span>清理图层</button>
+              <button id="backHomeSideBtn"><span class="ico">‹</span>返回列表</button>
+              <button id="runBtn" class="strong"><span class="ico">▶</span>开始作图</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="control-section log-section">
+          <summary>
+            <span>运行状态</span>
+            <small>日志</small>
+          </summary>
+          <div class="control-section-body">
+            <div class="log-box">
+              <div class="log-title">运行状态</div>
+              <pre id="log"></pre>
+            </div>
+          </div>
+        </details>
+      </aside>
+
+      <section class="content">
+        <div class="workflow-board panel">
+          <div class="workflow-step active" data-step="config">
+            <b>01</b>
+            <span>配置</span>
+            <small>路径和行号</small>
+          </div>
+          <div class="workflow-step" data-step="parse">
+            <b>02</b>
+            <span>解析</span>
+            <small>读取订单行</small>
+          </div>
+          <div class="workflow-step" data-step="cache">
+            <b>03</b>
+            <span>缓存</span>
+            <small>素材索引</small>
+          </div>
+          <div class="workflow-step" data-step="make">
+            <b>04</b>
+            <span>出图</span>
+            <small>PS 生成预览</small>
+          </div>
+        </div>
+
+        <details id="orderRowsPanel" class="panel table-panel fold-panel" open>
+          <summary class="panel-head fold-head">
+            <div>
+              <h2>订单行</h2>
+              <p id="rowCount">尚未解析</p>
+            </div>
+            <div class="row-head-actions">
+              <div class="row-range-inline">
+                <label for="startRow">开始行</label>
+                <input id="startRow" type="number" min="2">
+                <label for="endRow">结束行</label>
+                <input id="endRow" type="number" min="0">
+              </div>
+              <button id="selectActiveBtn" class="small"><span class="ico">✓</span>选择有效行</button>
+            </div>
+          </summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>行</th>
+                  <th>颜色</th>
+                  <th>订单号</th>
+                  <th>正面内容</th>
+                  <th>背面内容</th>
+                </tr>
+              </thead>
+              <tbody id="rowsBody"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <div class="panel results-panel">
+          <div class="panel-head">
+            <div>
+              <h2>预览 / 成图对比</h2>
+              <p id="resultCount">等待作图</p>
+            </div>
+            <div class="head-actions">
+              <button id="runTopBtn" class="small strong"><span class="ico">▶</span>开始作图</button>
+              <button id="refreshResultsBtn" class="small"><span class="ico">↻</span>刷新结果</button>
+            </div>
+          </div>
+          <div id="pageInfo" class="page-info"></div>
+          <div id="resultsGrid" class="results-grid"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="/app.js?v=20260718-high-accuracy-1"></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>马甲订单解析核对</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css?v=20260630-vest-review">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">V</div>
+        <div>
+          <h1>马甲订单解析核对</h1>
+          <p>先确认表格、预览图、同目录图片和胸部/背部/腰部字段是否读准</p>
+        </div>
+      </div>
+      <div id="serverStatus" class="status">未加载</div>
+    </header>
+
+    <section class="layout">
+      <aside class="sidebar">
+        <section class="panel config-panel">
+          <h2>订单目录</h2>
+          <label>
+            <span>目录路径</span>
+            <input id="orderDir" spellcheck="false">
+          </label>
+          <label>
+            <span>订单表路径</span>
+            <input id="workbook" spellcheck="false">
+          </label>
+          <div class="row-range">
+            <label>
+              <span>开始行</span>
+              <input id="startRow" type="number" min="2" value="2">
+            </label>
+            <label>
+              <span>结束行</span>
+              <input id="endRow" type="number" min="0" value="0">
+            </label>
+          </div>
+          <button id="parseBtn" class="primary" type="button">重新解析</button>
+        </section>
+
+        <section class="panel ps-panel">
+          <h2>Photoshop 作图</h2>
+          <label>
+            <span>PSD 模板路径</span>
+            <input id="psdTemplate" spellcheck="false" placeholder="留空则使用 Photoshop 当前打开的文档">
+          </label>
+          <div id="psStatus" class="ps-status">尚未检测 Photoshop</div>
+          <div class="ps-actions">
+            <button id="photoshopBtn" type="button">检测 PS</button>
+            <button id="runBtn" class="primary" type="button">开始作图</button>
+          </div>
+          <pre id="runLog" class="run-log"></pre>
+        </section>
+
+        <section class="panel">
+          <h2>解析概览</h2>
+          <div class="stats-grid">
+            <div><b id="statRows">0</b><span>订单行</span></div>
+            <div><b id="statQty">0</b><span>总件数</span></div>
+            <div><b id="statPreviews">0</b><span>预览图</span></div>
+            <div><b id="statImages">0</b><span>同目录图</span></div>
+          </div>
+          <div id="partStats" class="part-stats"></div>
+          <details class="distribution" open>
+            <summary>颜色 / 尺寸分布</summary>
+            <div id="distributions"></div>
+          </details>
+        </section>
+
+        <section class="panel">
+          <h2>筛选</h2>
+          <label>
+            <span>关键词</span>
+            <input id="searchText" placeholder="订单号、文字、业务员、备注">
+          </label>
+          <div class="filters">
+            <label><input id="filterRisk" type="checkbox">只看风险备注</label>
+            <label><input id="filterMissingImage" type="checkbox">只看无同目录图片</label>
+            <label><input id="filterChest" type="checkbox">有胸部</label>
+            <label><input id="filterBack" type="checkbox">有背部</label>
+            <label><input id="filterWaist" type="checkbox">有腰部</label>
+          </div>
+        </section>
+      </aside>
+
+      <section class="content">
+        <section class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h2>订单行</h2>
+              <p id="rowCount">等待解析</p>
+            </div>
+            <div class="legend">
+              <span><i class="dot chest"></i>胸部</span>
+              <span><i class="dot back"></i>背部</span>
+              <span><i class="dot waist"></i>腰部</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>行</th>
+                  <th>订单</th>
+                  <th>马甲</th>
+                  <th>部位内容</th>
+                  <th>附件</th>
+                  <th>风险</th>
+                </tr>
+              </thead>
+              <tbody id="rowsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel review-panel">
+          <div class="panel-head">
+            <div>
+              <h2>预览核对</h2>
+              <p id="cardCount">选择或筛选订单后核对</p>
+            </div>
+          </div>
+          <div id="cards" class="cards"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div id="imageModal" class="modal hidden" role="dialog" aria-modal="true">
+    <button id="closeModal" type="button" aria-label="关闭">×</button>
+    <img id="modalImage" alt="">
+    <div id="modalCaption"></div>
+  </div>
+
+  <script src="/app.js?v=20260630-vest-review"></script>
+</body>
+</html>

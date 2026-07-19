@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="cardMakerPanelRoot" class="panel">
+    <div class="title">Card Maker Bridge</div>
+    <div class="label">Bridge URL</div>
+    <input id="bridgeUrl" value="http://127.0.0.1:8795">
+    <div class="actions">
+      <button id="connectBtn">Connect</button>
+      <button id="testBtn">Test 2_F</button>
+    </div>
+    <div class="statusBox">
+      <div class="row"><span>Status</span><b id="status">Not connected</b></div>
+      <div class="row"><span>Client</span><b id="clientId"></b></div>
+      <div class="row"><span>Ping</span><b id="lastPing">-</b></div>
+      <div class="row"><span>Commands</span><b id="commandCount">0</b></div>
+    </div>
+    <div class="label">Command Log</div>
+    <div id="commandLog" class="logBox"></div>
+    <div class="label">Bridge Log</div>
+    <div id="log" class="logBox"></div>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
